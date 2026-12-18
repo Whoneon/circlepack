@@ -27,7 +27,13 @@ __all__ = ["ActiveSet", "active_set", "constraints", "constraints_jac", "constra
 
 #: ``method="auto"`` uses dense SLSQP up to this ``n`` and the sparse path above it.
 AUTO_SPARSE_N = 60
-POLISH_METHODS = ("auto", "SLSQP", "trust-constr", "sparse", "slp")
+#: ``"fast"`` (:func:`circlepack.fastpolish.polish_fast`) is opt-in. Polishing a state that is already
+#: close to a local maximum it is 2-6 times faster than ``"slp"`` with the same radius (n <= 200), and
+#: :mod:`circlepack.refine` uses it for that. Inside the search pipeline it is *not* the default: there
+#: the polish is not the bottleneck (8 paired runs, n = 80..200: from 1 % slower to 12 % faster end to
+#: end) and the slightly different iterates can send a basin-hopping run to another end point (7 of
+#: the 8 ended at the same radius to 1e-14, one 3e-6 lower).
+POLISH_METHODS = ("auto", "SLSQP", "trust-constr", "sparse", "slp", "fast")
 
 
 @dataclass
@@ -185,9 +191,11 @@ def polish(X: np.ndarray, container: Container, *, margin: float = 0.25,
 
     ``method``: ``"SLSQP"`` (dense, exact to ~1e-15, best for small n),
     ``"slp"``/``"sparse"`` (sparse sequential LP with HiGHS, see
-    :mod:`circlepack.slp`), ``"trust-constr"`` (sparse Jacobian and exact
-    Hessian; slow, kept for reference) or ``"auto"`` (SLSQP for
-    ``n <= AUTO_SPARSE_N``, SLP above).
+    :mod:`circlepack.slp`), ``"fast"`` (the same SLP with warm-started LPs,
+    Newton on the LP basis and a KKT stop, see :mod:`circlepack.fastpolish`),
+    ``"trust-constr"`` (sparse Jacobian and exact Hessian; slow, kept for
+    reference) or ``"auto"`` (SLSQP for ``n <= AUTO_SPARSE_N``, ``slp``
+    above).
 
     The returned ``r`` is :func:`feasible_radius` of the returned centres, so
     the result is feasible up to floating-point rounding regardless of how
@@ -198,6 +206,12 @@ def polish(X: np.ndarray, container: Container, *, margin: float = 0.25,
     n = X.shape[0]
     if method == "auto":
         method = "SLSQP" if n <= AUTO_SPARSE_N else "slp"
+    if method == "fast":
+        from .fastpolish import polish_fast
+
+        Xf, rf, info = polish_fast(X, container)
+        return PolishResult(Xf, rf, int(info.get("lps", 0)), int(info.get("n_active", 0)),
+                            str(info.get("message", "")), "fast")
     if method in ("slp", "sparse"):
         from .slp import polish_slp
 

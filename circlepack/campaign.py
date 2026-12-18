@@ -927,6 +927,10 @@ def run_campaign(cfg: CampaignConfig, outdir: str | Path) -> int:
 
 # --------------------------------------------------------------------------- CLI
 def cmd_campaign(args) -> int:
+    if args.action == "monitor":
+        from .monitor_tui import cmd_monitor
+
+        return cmd_monitor(args)
     if args.action == "plan":
         try:
             text = plan_text(load_config(args.target), workers=args.workers)
@@ -963,12 +967,28 @@ def cmd_campaign(args) -> int:
 
 def add_parser(sub) -> None:
     p = sub.add_parser("campaign", help="long-running resumable campaign over many (table, n) targets")
-    p.add_argument("action", choices=["run", "status", "report", "plan"],
+    p.add_argument("action", choices=["run", "status", "report", "plan", "monitor"],
                    help="run <file>: start/resume; status <dir>: summary; report <dir>: rewrite REPORT.md; "
-                        "plan <file>: list targets and estimated hours")
-    p.add_argument("target", help="campaign file (run, plan) or campaign directory (status, report)")
+                        "plan <file>: list targets and estimated hours; monitor <dir>: read-only terminal UI")
+    p.add_argument("target", help="campaign file (run, plan) or campaign directory (status, report, monitor)")
     p.add_argument("--dir", help="output directory for run (default: [campaign] dir)")
     p.add_argument("--workers", type=int, default=10, help="plan: worker count for the hour estimate")
     p.add_argument("--full", action="store_true", help="status: print the whole report")
     p.add_argument("--write", action="store_true", help="status: also rewrite REPORT.md (needs write access)")
+    m = p.add_argument_group("monitor options")
+    m.add_argument("--interval", type=float, default=2.0, help="monitor: refresh period in seconds (default 2)")
+    m.add_argument("--once", "--plain", dest="once", action="store_true",
+                   help="monitor: print a plain-text snapshot of all panels and exit")
+    m.add_argument("--ascii", action="store_true", help="monitor: ASCII-only borders and bars")
+    m.add_argument("--no-color", action="store_true", help="monitor: monochrome")
+    m.add_argument("--sealed", action="append", metavar="GLOB",
+                   help="monitor: sealed-list files (one best-file path per line), repeatable; default "
+                        "sealed/files-*.txt in the campaign dir and its two parents")
+    m.add_argument("--weak", type=float, default=1e-10, metavar="ABS",
+                   help="monitor: candidates with absolute gain <= ABS are 'weak' (default 1e-10)")
+    m.add_argument("--marginal", action="store_true", help="monitor: list MARGINAL entries too (toggle: m)")
+    m.add_argument("--mouse", action="store_true", help="monitor: enable mouse (click to focus, wheel to scroll)")
+    m.add_argument("--fps", type=float, default=8.0,
+                   help="monitor: Simulation window frame rate (default 8; 2 when not focused; 0 = static picture)")
+    m.add_argument("--width", type=int, default=None, help="monitor --once: output width (default: terminal)")
     p.set_defaults(func=cmd_campaign)

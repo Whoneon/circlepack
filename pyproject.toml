@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "circlepack"
-version = "0.1.1"
+version = "0.2.0"
 description = "Pack n equal circles of maximal radius in a fixed convex container, with an exact rational verifier (Packomania convention)"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Whoneon" }]
-keywords = ["circle packing", "packing", "optimization", "soft-to-rigid", "basin hopping",
+authors = [{ name = "Antonio Guastella" }]
+keywords = ["circle packing", "packing", "optimization", "soft-to-rigid", "basin hopping", "local search",
             "sequential linear programming", "exact verification", "Packomania"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -41,6 +41,15 @@ circlepack = "circlepack.cli:main"
 
 [tool.setuptools]
 packages = ["circlepack"]
+
+# The C source of the optional local-search engine ships as data: nothing is compiled when the
+# package is built or installed. circlepack.cengine builds _engine.so with gcc on first use and
+# falls back to numpy without it. Compiled libraries and their build tags are never packaged.
+[tool.setuptools.package-data]
+circlepack = ["_engine.c"]
+
+[tool.setuptools.exclude-package-data]
+circlepack = ["*.so", "*.tag"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

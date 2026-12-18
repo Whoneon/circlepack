@@ -15,6 +15,7 @@ scripts/run_campaign.sh start  campaigns/weekend.toml     # detached; dir from t
 scripts/run_campaign.sh status runs/weekend               # progress, throughput, candidates
 scripts/run_campaign.sh log    runs/weekend               # tail -f campaign.log
 scripts/run_campaign.sh stop   runs/weekend               # graceful: touch STOP, wait for the driver
+circlepack campaign monitor runs/weekend                  # full-screen read-only monitor (--once: text snapshot)
 python -m circlepack campaign plan campaigns/weekend.toml  # targets per priority, estimated hours
 ```
 

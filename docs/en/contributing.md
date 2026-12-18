@@ -8,7 +8,7 @@
 git clone https://github.com/Whoneon/circlepack.git circlepack && cd circlepack
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[test]"
-pytest -q                 # 164 tests, about 20 s
+pytest -q                 # 415 tests, about 75 s
 pytest -q -m "not slow"   # skip the longer optimisation tests
 ```
 
@@ -16,11 +16,21 @@ Python >= 3.10, NumPy >= 1.24, SciPy >= 1.10. BLAS threads are forced to 1 on
 import (`circlepack/__init__.py`); set `OPENBLAS_NUM_THREADS` etc. explicitly if
 you really want otherwise.
 
+The compiled engine is optional: with `gcc` on the path, `circlepack/cengine.py`
+builds `circlepack/_engine.so` (and `_engine.so.tag`) on first use, also during
+the tests. Both are git-ignored build products of your machine: never commit
+or package them. `CIRCLEPACK_NO_C=1 pytest -q` runs the suite on the NumPy
+fallback (the engine-only tests are skipped).
+
 ## Tests
 
 `tests/` covers containers (n = 1 radii against the closed-form inradius and,
 when cached, the Packomania table), the record cache and its parser, analytic Jacobians against finite differences, the sparse polish, the
-verifier (float, exact, malformed files), the pipeline and known optima.
+verifier (float, exact, malformed files), the pipeline and known optima; and,
+since 0.2.0, the local search and the compiled engine (`test_research_modules.py`,
+`test_cengine.py`), seeds and fault strips (`test_seeds.py`), the fast polish
+and the refinement (`test_fastpolish.py`), the search driver and its run
+directory (`test_driver.py`) and the monitor (`test_monitor.py`).
 
 Tests never use the network. The parser is tested on a hand-written page with
 made-up numbers (`tests/data/packomania/csq.html`). Tests that compare with

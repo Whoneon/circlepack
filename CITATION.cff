@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "circlepack: optimizer and exact verifier for packings of equal circles in convex containers"
+abstract: >-
+  circlepack packs n equal circles of maximal radius into a fixed convex container built from
+  half-planes and disks (square, rectangles, polygons, circle, quadrant, semicircle), or into a
+  rectangle of free aspect ratio. It combines a soft-to-rigid penalty relaxation, basin hopping, a
+  fixed-radius local search with an optional compiled engine, constructive seeds, sparse
+  sequential-LP polishing and a 40-digit refinement, and ships a stand-alone verifier in exact
+  rational arithmetic. Development was AI-assisted: design, code and documentation were written
+  with Claude Opus 5.5 and Claude Fable subagents (Anthropic) under the direction of Antonio
+  Guastella, who is responsible for the software and its results.
+type: software
+authors:
+  - family-names: "Guastella"
+    given-names: "Antonio"
+    email: "antonioguastella99@gmail.com"
+  - name: "Claude Opus 5.5 (Anthropic)"
+version: 0.2.0
+date-released: 2026-12-18
+license: MIT
+repository-code: "https://github.com/Whoneon/circlepack"
+url: "https://github.com/Whoneon/circlepack"
+keywords:
+  - circle packing
+  - packing
+  - global optimization
+  - local search
+  - sequential linear programming
+  - exact verification
+  - computational geometry
+  - Packomania

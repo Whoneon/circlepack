@@ -1,4 +1,4 @@
-"""Command line interface: ``python -m circlepack {run,verify,bench,records,campaign}``."""
+"""Command line interface: ``python -m circlepack {run,verify,bench,records,campaign,search,engine,refine}``."""
 from __future__ import annotations
 
 import argparse
@@ -289,6 +289,13 @@ def main(argv: list[str] | None = None) -> int:
     from .campaign import add_parser as add_campaign_parser
 
     add_campaign_parser(sub)
+    from .cengine import add_parser as add_engine_parser
+    from .driver import add_parser as add_search_parser
+    from .refine import add_parser as add_refine_parser
+
+    add_search_parser(sub)
+    add_engine_parser(sub)
+    add_refine_parser(sub)
 
     argv = list(sys.argv[1:] if argv is None else argv)
     if len(argv) >= 2 and argv[0] == "records" and not argv[1].startswith("-") and argv[1] not in _RECORDS_SUB:

@@ -10,6 +10,12 @@ local polish (dense SLSQP or a sparse sequential-LP polish on HiGHS), runs many
 starts in parallel, and ships a stand-alone verifier that can check every
 packing in **exact rational arithmetic**.
 
+Since version 0.2.0 it also has a search built for **hundreds of circles**: a
+fixed-radius local search with an optional compiled engine (about 100 times
+the moves per second of the NumPy code), constructive seeds, a resumable
+driver over many targets, rectangles of **free aspect ratio**, a 40-digit
+refinement with an exact feasibility proof, and a terminal monitor.
+
 ## Features
 
 - Any convex container that is an intersection of half-planes and disks; the
@@ -22,6 +28,17 @@ packing in **exact rational arithmetic**.
   Jacobians (small n) and a sparse SLP polish with HiGHS (large n; n = 300 in
   about 0.5 s instead of about 30 s).
 - Parallel multi-start driver (spawned workers, niced, capped).
+- Large n ([docs/en/large-n.md](docs/en/large-n.md)): local search at a fixed
+  target radius, in NumPy and in C (`circlepack/_engine.c`, built with gcc on
+  first use, never at install time; NumPy fallback without a compiler);
+  constructive seeds (strained lattices, zig-zag fault strips, shells);
+  `circlepack search`, a resumable driver over many `(table, n)` targets.
+- Rectangles of free aspect ratio (maximal density): hexagonal families with
+  vacancies and a library of strip-end defects.
+- `circlepack refine`: centres and radius to 40 digits from the contact graph,
+  re-checked from the written file in exact arithmetic, as a `.pck` file.
+- `circlepack campaign monitor`: a read-only terminal monitor for campaigns
+  and search runs.
 - Stand-alone, standard-library-only verifier with an exact rational mode.
 - `circlepack records fetch` downloads the Packomania best-known radii (27
   tables) into a local cache on your machine; `bench` compares against them.
@@ -34,21 +51,21 @@ packing in **exact rational arithmetic**.
 git clone https://github.com/Whoneon/circlepack.git circlepack && cd circlepack
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[test]"        # numpy, scipy (+ pytest)
-pytest -q                        # 164 tests, about 20 s (record-dependent ones skip without the cache)
+pytest -q                        # 415 tests, about 75 s (record-dependent ones skip without the cache)
 circlepack records fetch --tables square   # optional: download a record table (see below)
 
 circlepack run --container square --n 10 --starts 8 --workers 4 --hops 10 --out results/sq10.json
 circlepack verify results/sq10.json --exact
 ```
 
-Real output of the two commands above (8 starts take 1.5 s on a desktop; the
+Real output of the two commands above (8 starts take 1.7 s on a desktop; the
 `known ... hits` part appears once the square table has been fetched with
 `circlepack records fetch --tables square`):
 
 ```text
-circlepack 0.1.0: n = 10 in square 1, 8 starts
+circlepack 0.2.0: n = 10 in square 1, 8 starts
 best r = 0.148204322565229  (seed 3)  known 0.148204322565000  gap -2.287e-13  hits 2/8
-wrote results/sq10.json  [1.5s wall]
+wrote results/sq10.json  [1.7s wall]
 
 results/sq10.json
   n = 10  r = 0.14820432256522864
@@ -74,11 +91,120 @@ Full CLI reference: [docs/en/cli.md](docs/en/cli.md).
 
 ### Long campaigns
 
-`circlepack campaign {run,status,report,plan}` runs a resumable, load-adaptive
+`circlepack campaign {run,status,report,plan,monitor}` runs a resumable, load-adaptive
 search over many `(Packomania table, n)` targets with SQLite state, atomic best
 files, exact verification and comparison against Packomania (from the records
 cache) and, optionally, Moki & Julio; `scripts/run_campaign.sh start|status|stop`
 launches it detached with sleep inhibited. See [campaigns/README.md](campaigns/README.md).
+
+### Monitor
+
+`circlepack campaign monitor DIR` watches a run in a Turbo-Pascal-style
+terminal UI (driver state, CPU temperature, progress bars, candidates with
+weak/sealed flags and exact re-verification, coloured log, and a Simulation
+window with an illustrative Braille replay that ends in the real best
+configuration of a target in flight). `DIR` is a campaign directory
+(`state.sqlite`) or a run directory of `circlepack search` (`results.jsonl`,
+`best/`, `elite/`, `state.json`): the format is detected. It is strictly
+read-only except for an explicit *Stop* that creates the `STOP` file. F9 or
+F10 (or Alt+letter) opens the menus; if F10 opens your terminal's own menu,
+use F9. `--once` prints a plain-text snapshot instead. See
+[docs/en/cli.md](docs/en/cli.md#campaign-monitor).
+
+```text
+  ≡   File   View   Results   Run   Help                                                camp 10:54
+╔═[■]═══════════ Runner ═════════1═[↑]═╗░░┌────────────────────── Campaign ────────────────────2─┐░░
+║Driver     ● RUNNING  pid 4242        ║░░│Pri progress                      starts/budget   done│░░
+║Campaign   camp, 0 s old              ║░░│P1  ▓▓▓▒░░░░░░░░░░░░░░░░░░░░░░░░░     34/300     11.3%│░░
+║Heartbeat  20 s ago                   ║░░│P2  ▓▓▒░░░░░░░░░░░░░░░░░░░░░░░░░░     10/150      6.7%│░░
+║Driver up  2.0 h                      ║░░│P3  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      0/10       0.0%│░░
+║Workers    target 4  running 2 (8 star║░░│Tot ▓▓▓▒░░░░░░░░░░░░░░░░░░░░░░░░░     44/460      9.6%│░░
+║           last change 2 → 4 at 15:26 ║░░│▓ done ▒ in flight ░ left   P3 idle-only              │░░
+║Load avg   3.50 2.25 1.00 /16         ║░░│Last hour  44 starts, 0.4 CPU-h/h (busy workers)      │░░
+║MemAvail   8.0 GiB                    ║░░│Starts/h   ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁█ max 44            │░░
+║CPU temp   71.2°C k10temp Tctl        ║░░│           -24h                 now                   │░░
+║Inhibit    sleep blocked by circlepack║░░│Remaining  ~3 worker-h of budget                      │░░
+║Disk free  13.9 GiB (92.0%)           ║░░│ETA        ~47 min at 4.0 workers (budgets are upper b│░░
+║State dir  /tmp/cpshot/runs/camp      ║░░│                                                      │░░
+║Database   read-only, updated 10:54:54║░░│                                                      │░░
+╚══════════════════════════════════════╝░░└──────────────────────────────────────────────────────┘░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+┌────────────────────── Results ─────────────────────3─┐░░┌───────────── Simulation ───────────5─┐░░
+│Candidates 2  solid 1  weak 1  sealed 1  unsealed-soli│░░│csq n=2 [2/2]  final                  │░░
+│[m] marginal hidden (0)  [s] sort gain  weak: abs gain│░░│r 0.292893 (100.0% of best)  contacts │░░
+│table      n our r             rel.gain seal          │░░│               ⡏⠉⠉⡩⠋⠉⠙⢽               │░░
+│csq        2 0.292893218813400  3.2e-04 SEALED        │░░│               ⡇⡠⠤⢇   ⣸               │░░
+│cxx        2 0.292893218813400  1.4e-12 -       weak  │░░│               ⡏   ⢱⠒⠊⢸               │░░
+│                                                      │░░│               ⣗⣄⣀⣠⣊⣀⣀⣸               │░░
+│                                                      │░░│illustrative replay — real final best │░░
+│                                                      │░░└──────────────────────────────────────┘░░
+│                                                      │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+│                                                      │░░┌──────────── Log (follow) ──────────4─┐░░
+│                                                      │░░│10-16 15:27:00 unit 1 csq n=2: 10/10 s│░░
+│                                                      │░░│10-16 15:28:00 unit 3 csq n=4: 20/20 s│░░
+│                                                      │░░│10-16 15:29:00 unit 4 csq n=5: 10/10 s│░░
+└──────────────────────────────────────────────────────┘░░└──────────────────────────────────────┘░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+ F1 Help  F9/F10 Menu  F4 Sim  F5 Zoom  F6 Next  Alt-X Exit  F2 Runner  F3 Results        follow 2s
+```
+
+## Large n: local search and the compiled engine
+
+The pipeline above relaxes all circles after every move, and beyond a hundred
+circles a start lands 0.1 to 1% below the best known radii. The second search
+fixes a target radius just above the best known one and drives the overlap
+energy to zero with *local* moves (a circle jumps into a hole, a patch is
+melted and relaxed), each judged by the energy of its neighbourhood only.
+
+```bash
+circlepack engine                                   # is the compiled engine available? (`engine build` builds it)
+circlepack records fetch --tables ccq,crc_700       # once: the published radii
+circlepack search refs refs.json --tables ccq,crc_700 --n 201-400
+mkdir -p runs/big
+nohup circlepack search local runs/big --ref refs.json --workers 2:6 > runs/big/search.log 2>&1 &
+circlepack campaign monitor runs/big                # watch (read-only); `touch runs/big/STOP` stops the driver
+circlepack search export runs/big found/            # targets above their reference, as solution files
+circlepack verify found/*.json --exact              # nothing is a result before this says VALID
+circlepack refine found/ccq_n250.json --author "Name Surname"   # 40 digits, .pck + certificate
+```
+
+**The engine is optional and is never compiled at install time.** The
+distributions contain `circlepack/_engine.c` (989 lines, only `libm`) and no
+binary. On first use `circlepack/cengine.py` builds `_engine.so` next to
+itself with `gcc -O3 -march=x86-64-v3 -ffp-contract=fast -fPIC -shared`
+(baseline `-march=x86-64` on CPUs without AVX2/FMA; `CIRCLEPACK_NATIVE=1` for
+`-march=native`; `CC` selects the compiler) and loads it with `ctypes`. Without
+a compiler, or with `CIRCLEPACK_NO_C=1`, the same functions run in NumPy,
+about a hundred times slower. Linux x86-64 with gcc is what has been tested.
+
+Measured (60 s units on one core, fresh starts, 17 December 2026; "above"
+means above the best published radius of the cell by more than 1e-9 relative):
+
+| | Units above the reference |
+|---|---|
+| NumPy local search, 4 targets (n = 216..330) x 6 seeds | 1 of 24 |
+| compiled engine, 12 targets (n = 215..400, nine containers) x 4 seeds | 38 of 48 |
+
+The engine makes about 100 times the moves per second of the NumPy local
+search (50 times those of its own NumPy fallback in the lab report; 4,500 to
+5,300 against 44 to 52 moves per second when re-measured for this release).
+Half of the arms of a search unit start from constructive seeds, half from cut
+lattices (`seedrace.race_mixed`), which beat lattices alone in 19 of 36 paired
+units and lost in 7.
+
+**Free-aspect rectangles.** `circlepack search free` maximises the density of
+`n` circles in a rectangle whose shape is free (Packomania `crc_var`);
+`circlepack search edge` builds a library of strip-end defects from which
+`scripts/free_edges.py` assembles solutions for every `n` by arithmetic.
+
+**December 2026 campaign.** With this code the best packing we had was above
+the published best radius in 1,144 of the 1,559 cells with n > 200 visited in
+the Packomania tables ccq, crt, csc and crc_200 to crc_800, and 36 of 491
+free-aspect cells (n = 10..500) were denser than the published values. All
+1,180 packings pass the exact verifier; they have been submitted to Packomania
+and are **pending acceptance**. We make no claim of a record before they are
+listed there, and submissions by others that are still in the queue may be
+better in some cells. Details, method and limits: [docs/en/large-n.md](docs/en/large-n.md).
 
 ## Record tables (downloaded, not bundled)
 
@@ -177,13 +303,16 @@ SLP matched SLSQP to 1e-12 in 53, was better in 7, never worse.
 start takes about 30 s. The remaining 0.1 to 1% gap at large n comes from the
 global phase, not the polish.
 
-**Beyond the published tables.** In the rectangle benchmarks some radii exceed
-the Packomania values at the time of retrieval (crc_300 n = 22, 29; crc_600
-n = 26 by +1.1e-4, +6.9e-5, +3.4e-4 relative, exact-verified at `r - 1e-13`),
-and re-polishing a third-party set of packings improved 12 of 1,551 by 1e-10 to
-2e-7 relative. These are **candidates only**: they are not submitted, and we do
-not know whether other submissions are pending with the record maintainer. We
-make no claim of new records until they are submitted and accepted.
+**Beyond the published tables.** In the rectangle benchmarks of version 0.1.0
+some radii exceeded the Packomania values at the time of retrieval (crc_300
+n = 22, 29; crc_600 n = 26 by +1.1e-4, +6.9e-5, +3.4e-4 relative,
+exact-verified at `r - 1e-13`), and re-polishing a third-party set of packings
+improved 12 of 1,551 by 1e-10 to 2e-7 relative. Candidates of this kind from
+the campaigns of October and November 2026 were submitted to the maintainer
+of Packomania (hash commitments made before each submission are in
+[commitments/](commitments)). Which of them stand is decided there: the
+tables on Packomania, not this README, are the record, and we make no claim
+for a packing that is not listed there.
 
 **Cross-check.** Packings from the Moki & Julio data set (CC-BY-4.0, not
 bundled here) were converted and verified with our verifier;
@@ -194,8 +323,13 @@ bundled here) were converted and verified with our verifier;
 - Heuristic search: results are not optimality proofs. The exact verifier
   proves feasibility of the stored packing only.
 - Hit rates fall for "irregular" n (e.g. circles in a circle, n >= 25) and at
-  n >= 100 a start lands 0.1 to 1% below the records; no dedicated large-n
-  strategy is implemented.
+  n >= 100 a start of the main pipeline lands 0.1 to 1% below the records.
+- The large-n search needs a target radius (a reference file), has been used
+  on rectangles, the quadrant, the right triangle and the semicircle for
+  n = 200..600, and its units are fast only with the compiled engine (gcc,
+  tested on Linux x86-64). Worker control of `circlepack search` reads Linux
+  files (`/proc`, `/sys`).
+- The monitor needs a terminal with `curses` (Linux, macOS).
 - The SLP polish finds first-order stationary points (the optional
   second-order escape is off by default).
 - Exact verification of regular polygons uses the stored float primitives
@@ -216,10 +350,14 @@ bundled here) were converted and verified with our verifier;
   ([repository](https://github.com/Hashirama1337s/moki-julio-circle-packing))
   published packings with certificates; we used a few of them for an
   independent cross-check.
-- Parts of the code and documentation were written with Claude (Anthropic).
+- The literature behind the large-n search is surveyed in
+  [docs/research/LITERATURE.md](docs/research/LITERATURE.md).
+- Development was AI-assisted: design, code and documentation were written
+  with Claude (Anthropic) - Claude Opus 5.5 with Claude Fable subagents -
+  under the direction of the author, who is responsible for the result.
 
-If you use this software, please cite the repository (version 0.1.0) and
-Packomania for the reference radii.
+If you use this software, please cite it as in [CITATION.cff](CITATION.cff)
+(version 0.2.0), and Packomania for the reference radii.
 
 ## License
 

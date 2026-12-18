@@ -38,7 +38,7 @@ class SearchConfig:
     jiggle: float = 0.35           # jiggle amplitude in units of r
     relocate_max: int = 3          # a relocate move moves 1..relocate_max circles
     polish: bool = True
-    polish_method: str = "auto"         # SLSQP for n <= 60, sparse SLP above
+    polish_method: str = "auto"         # SLSQP for n <= 60, sparse SLP above ("fast": warm-started SLP)
     polish_margin: float = 0.25
     polish_hops_max_n: int = 150   # dense polish methods: polish every hop candidate up to this n
     backend: str = "numpy"
@@ -172,7 +172,7 @@ def run_start(container: Container, n: int, seed: int, cfg: SearchConfig | None 
     """
     cfg = cfg or SearchConfig()
     # The sparse polish is cheap, so with it every candidate is polished at any n.
-    sparse = cfg.polish_method in ("slp", "sparse") or (cfg.polish_method == "auto" and n > AUTO_SPARSE_N)
+    sparse = cfg.polish_method in ("slp", "sparse", "fast") or (cfg.polish_method == "auto" and n > AUTO_SPARSE_N)
     polish_each = cfg.polish and (sparse or n <= cfg.polish_hops_max_n)
     # When every candidate is polished the relaxation only has to find the basin.
     backend = backend or get_backend(cfg.backend, floor_mu=cfg.prune_mu, ftol=cfg.relax_ftol,

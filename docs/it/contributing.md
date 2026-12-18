@@ -8,7 +8,7 @@
 git clone https://github.com/Whoneon/circlepack.git circlepack && cd circlepack
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[test]"
-pytest -q                 # 164 test, circa 20 s
+pytest -q                 # 415 test, circa 75 s
 pytest -q -m "not slow"   # salta i test di ottimizzazione più lunghi
 ```
 
@@ -16,13 +16,24 @@ Python >= 3.10, NumPy >= 1.24, SciPy >= 1.10. I thread BLAS sono forzati a 1
 all'importazione (`circlepack/__init__.py`); imposta esplicitamente
 `OPENBLAS_NUM_THREADS` ecc. se vuoi davvero altro.
 
+Il motore compilato è facoltativo: se `gcc` è nel percorso,
+`circlepack/cengine.py` compila `circlepack/_engine.so` (e `_engine.so.tag`) al
+primo utilizzo, anche durante i test. Sono prodotti di compilazione della tua
+macchina, ignorati da git: non vanno mai aggiunti al repository né ai
+pacchetti. `CIRCLEPACK_NO_C=1 pytest -q` esegue la suite sul ripiego NumPy (i
+test che richiedono il motore vengono saltati).
+
 ## Test
 
 `tests/` copre i contenitori (raggi per n = 1 confrontati con il raggio
 inscritto in forma chiusa e, se presente nella cache, con la tabella di
 Packomania), la cache dei record e il suo parser, i Jacobiani analitici contro le differenze finite, la
 rifinitura sparsa, il verificatore (float, esatto, file malformati), la pipeline
-e gli ottimi noti. Esegui i benchmark solo quando modifichi la ricerca:
+e gli ottimi noti; e, dalla 0.2.0, la ricerca locale e il motore compilato
+(`test_research_modules.py`, `test_cengine.py`), i semi e le strisce di faglia
+(`test_seeds.py`), la rifinitura veloce e il raffinamento
+(`test_fastpolish.py`), il driver di ricerca e la sua cartella
+(`test_driver.py`) e il monitor (`test_monitor.py`). Esegui i benchmark solo quando modifichi la ricerca:
 `circlepack bench` almeno su csq, cci, crt e ccq per n = 10..30, poi confronta
 con `benchmarks/*/summary.json`. Ogni disposizione aggiunta a `benchmarks/` deve
 superare `circlepack verify --exact`.

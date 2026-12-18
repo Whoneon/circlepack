@@ -1,8 +1,16 @@
-# sdist: package, tests (with the synthetic parser fixture), top-level docs.
-# No record tables, benchmark data or campaign outputs.
-include CHANGELOG.md README.it.md
+# sdist: package (with the C source of the optional engine), tests (with the synthetic parser
+# fixture), scripts, documentation and citation metadata.
+# No record tables, benchmark data or campaign outputs, and never a compiled library.
+include CHANGELOG.md README.it.md CITATION.cff
+include circlepack/_engine.c
 include tests/conftest.py
 recursive-include tests/data *.html
+recursive-include scripts *.py *.sh
+recursive-include docs *.md *.txt
+exclude docs/PUBLISHING.md
 prune runs
 prune results
-global-exclude __pycache__ *.py[cod]
+prune benchmarks
+prune campaigns
+prune commitments
+global-exclude __pycache__ *.py[cod] *.so *.tag

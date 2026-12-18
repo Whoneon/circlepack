@@ -1,0 +1,159 @@
+polish_fast / reachable_radius / refine: measurements of 17 December 2026
+===========================================================================
+Machine shared with two nice-15 campaigns (load 11-15): CPU seconds (time.process_time), 3 workers,
+OMP_NUM_THREADS=1. This file is the record of the measurements as they were made in the working tree of
+that week; the benchmark scripts and their inputs (states of a running campaign) are not part of the
+package, and paths such as runs/weekend refer to that tree.
+
+1. polish_fast against polish_slp
+--------------------------------
+Inputs: 'anneal' = state returned by localsearch.anneal (12-40 s) at r_t = ref * (1 + 1e-5 .. 5e-4);
+'lattice' = best of 6 cut lattices relaxed 250 L-BFGS steps at r_t (the start of a search unit);
+'best+a' = solution of runs/weekend/best (crt, ccq, crc_300, crc_700, csc) + Gaussian noise of a radii.
+Tables: crc_300 and cno at n=100, crt n=200, ccq n=300, crc_700 n=400, ccq n=600, 3 seeds each.
+'warm' = polish_fast(newton=False, bonus=False): warm-started LPs only; 'fast' = polish_fast defaults.
+x = speed-up; d = r / r_slp - 1; worse = cases with d < -1e-13.
+
+CPU seconds per polish (mean) and radius against polish_slp; d = r/r_slp - 1
+   n     input cases    slp s   warm s     x     min d     max d worse   fast s     x     min d     max d worse
+ 100    anneal     6    0.121    0.069   1.7  -1.1e-15  +2.2e-16     0    0.060   2.0  -1.1e-15  +0.0e+00     0 
+ 100   lattice     6    0.176    0.088   2.0  -1.1e-16  +8.9e-16     0    0.095   1.9  -1.7e-15  +0.0e+00     0 
+ 100 best+1e-6     5    0.175    0.062   2.8  -4.4e-16  +0.0e+00     0    0.041   4.3  -1.6e-15  +2.2e-16     0 
+ 100 best+1e-4     5    0.179    0.080   2.2  -2.2e-16  +4.4e-16     0    0.054   3.3  -2.2e-16  +4.4e-16     0 
+ 100 best+1e-2     5    0.193    0.078   2.5  +0.0e+00  +4.4e-16     0    0.047   4.1  -3.1e-15  +4.4e-16     0 
+ 100       all    27    0.167    0.076   2.2  -1.1e-15  +8.9e-16     0    0.061   2.8  -3.1e-15  +4.4e-16     0 
+ 200    anneal     3    1.086    0.418   2.6  +4.4e-16  +1.1e-07     0    0.408   2.7  -3.3e-15  +1.1e-07     0 
+ 200   lattice     3    0.848    0.410   2.1  +0.0e+00  +0.0e+00     0    0.328   2.6  -4.8e-15  +0.0e+00     0 
+ 200 best+1e-6     5    0.594    0.169   3.5  -1.1e-16  +3.8e-15     0    0.103   5.8  -2.3e-15  +0.0e+00     0 
+ 200 best+1e-4     5    0.607    0.210   2.9  -1.1e-15  +2.2e-16     0    0.135   4.5  -2.3e-15  +0.0e+00     0 
+ 200 best+1e-2     5    0.671    0.251   2.7  +0.0e+00  +2.2e-16     0    0.157   4.3  -7.4e-15  +0.0e+00     0 
+ 200       all    21    0.722    0.268   2.7  -1.1e-15  +1.1e-07     0    0.200   3.6  -7.4e-15  +1.1e-07     0 
+ 300    anneal     3    3.564    1.112   3.2  -3.1e-07  +2.2e-16     2    0.948   3.8  -3.1e-07  -4.7e-15     2 
+ 300   lattice     3    3.203    1.423   2.3  -2.8e-08  -1.7e-15     2    1.502   2.1  -2.8e-08  +0.0e+00     1 
+ 300       all     6    3.383    1.268   2.7  -3.1e-07  +2.2e-16     4    1.225   2.8  -3.1e-07  +0.0e+00     3 
+ 400    anneal     3    5.964    2.187   2.7  -1.1e-07  -7.2e-12     3    2.109   2.8  -1.1e-07  -7.2e-12     3 
+ 400   lattice     3    6.224    2.287   2.7  -1.9e-08  +1.1e-05     2    2.192   2.8  -1.9e-08  +1.1e-05     2 
+ 400       all     6    6.094    2.237   2.7  -1.1e-07  +1.1e-05     5    2.150   2.8  -1.1e-07  +1.1e-05     5 
+ 600    anneal     3   15.775    4.413   3.6  -3.6e-08  +4.2e-10     1    4.420   3.6  -3.6e-08  +4.2e-10     1 
+ 600   lattice     3   14.995    5.185   2.9  -1.8e-15  +1.1e-04     0    4.999   3.0  -1.8e-15  +1.1e-04     0 
+ 600       all     6   15.385    4.799   3.2  -3.6e-08  +1.1e-04     1    4.709   3.3  -3.6e-08  +1.1e-04     1 
+
+cases below polish_slp by more than 1e-13: 19
+   ccq 600 anneal warm -3.579677221310362e-08
+   ccq 600 anneal fast -3.579677221310362e-08
+   crc_700 400 anneal warm -2.6772666972263437e-08
+   crc_700 400 anneal fast -2.6772668748620276e-08
+   crc_700 400 lattice warm -1.8993982164872136e-08
+   crc_700 400 lattice fast -1.899398238691674e-08
+   crc_700 400 anneal warm -1.057873826315614e-07
+   crc_700 400 anneal fast -1.05787382853606e-07
+   crc_700 400 anneal warm -7.217559883088143e-12
+   crc_700 400 anneal fast -7.217670905390605e-12
+   ccq 300 lattice warm -3.303723961067817e-11
+   crc_700 400 lattice warm -1.6846146255744543e-08
+   crc_700 400 lattice fast -1.6846147365967568e-08
+   ccq 300 anneal warm -3.133208799077636e-07
+   ccq 300 anneal fast -3.133208800187859e-07
+   ccq 300 anneal warm -7.261591328244776e-11
+   ccq 300 anneal fast -7.261624634935515e-11
+   ccq 300 lattice warm -2.8479433034078738e-08
+   ccq 300 lattice fast -2.8479433034078738e-08
+second polish_slp on its own result still gains > 1e-13: 1 of 66
+
+Why 'worse' happens: the LPs are degenerate (real jammed states are hyperstatic: e.g. 455 closed contacts
+for 389 unknowns at n = 200), a warm-started simplex returns another optimal vertex than a cold one, and
+from there the two polishes walk to different first-order stationary points. Both are valid, but
+polish_slp ends above more often: its cold LPs return a fresh vertex of the optimal face every time,
+which acts as a random second-order kick. Neither resolves a radius better than ~1e-11 relative
+(HiGHS tolerances): refine() does.
+
+2. Threshold of the late phase (late_below; warm start / Newton / new stopping rule only below it)
+---------------------------------------------------------------------------------------------------
+24 anneal + lattice states with n >= 200; d = r / r_slp - 1 (default late_below = 1e-4):
+late_below=0.001  cases=24 speedup(total cpu)=2.80 worse(<-1e-13)=9 better(>1e-13)=7 min d=-8.1e-06 median=-1.9e-15 max=+1.9e-04
+late_below=1e-4   cases=24 speedup(total cpu)=3.06 worse(<-1e-13)=9 better(>1e-13)=6 min d=-3.1e-07 median=-3.1e-15 max=+1.1e-04
+late_below=1e-06  cases=24 speedup(total cpu)=2.44 worse(<-1e-13)=7 better(>1e-13)=2 min d=-7.1e-07 median=-2.8e-15 max=+1.4e-08
+late_below=1e-09  cases=24 speedup(total cpu)=1.86 worse(<-1e-13)=3 better(>1e-13)=0 min d=-1.6e-07 median=-1.8e-15 max=+0.0e+00
+Warm start from the first LP (no shared early phase), measured before it was removed, on *raw* cut
+lattices (far from jammed; square, quadrant, right triangle; 8 seeds; n = 12, 30, 60, 120): 9, 12, 11, 8
+of 24 results below polish_slp by > 1e-9, mean d = -3.5e-3, -7.6e-3, -3.1e-3, -6.3e-3. With the shared
+early phase: 1 of 24 at each n (mean d -7.7e-6, -2.6e-4, -1.5e-9, +3.6e-4), speed-up 1.4-1.5 there.
+
+3. reachable_radius
+-------------------
+216 penalty states. gap = estimate / polished - 1 (negative: the polish went above the estimate)
+       E / r_t^2 states   min gap       10%    median       90% | polished > estimate * (1 + m) for m = 0, 1e-6, 1e-5, 1e-4, 1e-3
+  0e+00..  1e-08      1  -4.8e-04  -4.8e-04  -4.8e-04  -4.8e-04 |    1     1     1     1     0
+  1e-08..  1e-06     61  -5.6e-06  -1.3e-06  -1.2e-08  +1.6e-07 |   34     7     0     0     0
+  1e-06..  1e-04     61  -2.0e-06  -4.9e-07  -1.4e-07  +3.1e-06 |   40     5     0     0     0
+  1e-04..  1e-02     81  -9.6e-04  -2.8e-05  +3.6e-05  +1.2e-04 |   17    17    12     6     0
+  1e-02..  1e+09     12  -4.6e-04  -2.0e-04  +4.6e-04  +1.6e-03 |    3     3     3     2     0
+  0e+00..  1e+09    216  -9.6e-04  -3.1e-06  +2.1e-08  +8.9e-05 |   95    33    16     9     0
+
+as a filter against the reference radius (discard iff estimate * (1 + m) < ref):
+  m =   0e+00: discarded  114 of 216; of the 169 states that polish to >= ref(1 - 1e-9), wrongly discarded 79; of the 47 that do not, discarded 35
+  m =   1e-06: discarded   54 of 216; of the 169 states that polish to >= ref(1 - 1e-9), wrongly discarded 19; of the 47 that do not, discarded 35
+  m =   1e-05: discarded   37 of 216; of the 169 states that polish to >= ref(1 - 1e-9), wrongly discarded 4; of the 47 that do not, discarded 33
+  m =   1e-04: discarded   33 of 216; of the 169 states that polish to >= ref(1 - 1e-9), wrongly discarded 0; of the 47 that do not, discarded 33
+  m =   1e-03: discarded   30 of 216; of the 169 states that polish to >= ref(1 - 1e-9), wrongly discarded 0; of the 47 that do not, discarded 30
+safe=True (margin 1e-5 below E/r_t^2 = 1e-4, 1e-3 above, inf below 1e-8): polished above the safe value
+0 of 216; as a filter against ref: discards 30 of the 47 states that do not reach ref, 0 of the 169 that do.
+(The one state with E/r_t^2 < 1e-8 is practically feasible at r_t: its polish goes above r_t.)
+
+4. refine (40 digits) + exact proof + existence
+-----------------------------------------------
+proof = exact rational check of the rounded centres at the printed radius; solved = contact equations
+solved to 1e-48; digits = -log10 |r_contact_equations - r_certified| / r; m contacts, N unknowns;
+zoom = LP rounds on extended-precision slacks; exist = Newton-Kantorovich proof for a square contact
+system; undec = redundant contacts closed within 5 rho (touching or open by < 1e-45: undecidable).
+n <= 200: runs/weekend/best; n >= 300: polish_fast of the anneal states (seed 0).
+table       n    sec proof solved digits     m     N rattl zoom exist undec      rho
+ccq        30   0.14  True   True   38.9    57    57     2    0  True     0  5.1e-59
+ccq        60   0.22  True   True   38.9   119   115     3    0  True     4  1.4e-55
+ccq       100   0.39  True   True   38.8   221   191     5    0  True    30  1.4e-56
+ccq       150   0.67  True   True   38.4   336   287     7    0  True    49  2.1e-52
+ccq       200   4.23  True   True   38.7   378   378    10    1  True    44  4.2e-52
+csc        30   0.16  True   True   39.2    58    57     2    0  True     1  2.7e-59
+csc        60   0.14  True   True   39.0   128   117     2    0  True    11  7.3e-56
+csc       100   0.56  True   True   38.8   222   187     7    0  True    35  1.7e-55
+csc       150   1.04  True   True   38.6   292   292     0    1  True    15  1.1e-54
+csc       200   0.52  True   True   38.6   469   393     4    0  True    76  1.3e-53
+crt        30   0.15  True   True   38.9    57    57     2    0  True     0  8.0e-58
+crt        60   0.35  True   True   38.7   120   111     5    0  True     9  2.2e-56
+crt       100   0.45  True   True   38.5   215   189     6    0  True    26  1.2e-55
+crt       150   0.70  True   True   38.3   330   283     9    0  True    47  1.8e-53
+crt       200   1.13  True   True   38.5   469   375    13    0  True    94  2.5e-53
+crc_100    30   0.03  True   True   38.9    61    61     0    0  True     0  1.3e-59
+crc_100    60   0.05  True   True   38.4   138   121     0    0  True    17  1.8e-56
+crc_100   100   0.20  True   True   38.2   232   197     2    0 False     -      nan  ValueError: contact graph is rank-deficient (a first-order f
+crc_100   150   0.22  True   True   38.5   378   299     1    0  True    79  1.1e-55
+crc_100   200   0.33  True   True   38.2   514   399     1    0  True   115  7.6e-55
+crc_300    30   0.03  True   True   40.0    73    61     0    0  True    12 2.1e-322
+crc_300    60   0.14  True   True   39.0   150   119     1    0  True    31  2.2e-58
+crc_300   100   0.16  True   True   38.5   248   199     1    0  True    49  6.4e-56
+crc_300   150   0.48  True   True   38.3   384   295     3    0  True    89  5.1e-55
+crc_300   200   0.35  True   True   38.4   523   397     2    0  True   126  1.7e-54
+crc_500    30   0.03  True   True   38.8    68    61     0    0  True     7  6.7e-58
+crc_500    60   0.06  True   True   38.8   121   121     0    0  True     0  1.3e-58
+crc_500   100   0.16  True   True   38.4   248   199     1    0  True    49  4.9e-57
+crc_500   150   0.68  True   True   38.9   338   283     9    0  True    55  1.2e-54
+crc_500   200   0.51  True   True   38.6   500   393     4    0  True   107  1.0e-53
+crc_700    30   0.03  True   True   39.0    66    61     0    0  True     5  2.5e-58
+crc_700    60   0.06  True   True   39.2   160   121     0    0  True    39  8.3e-57
+crc_700   100   0.57  True   True   39.0   207   185     8    0  True    22  7.9e-49
+crc_700   150   0.19  True   True   38.9   299   299     1    0  True     0  2.1e-56
+crc_700   200   0.33  True   True   38.6   481   397     2    0  True    84  4.4e-48
+cno        20   0.24  True   True   39.2    39    39     1    0  True     0  6.5e-59
+cno        35   0.34  True   True   39.0    67    67     2    0  True     0  2.7e-58
+cno        48   0.42  True   True   39.0    93    91     3    0  True     2  2.5e-57
+cdd        20   0.31  True   True   39.2    39    39     1    0  True     0  6.2e-59
+cdd        35   0.33  True   True   39.1    73    69     1    0  True     4  1.9e-57
+cdd        48   0.48  True   True   39.0   100    91     3    0  True     9  2.0e-57
+chp        20   0.22  True   True   39.2    39    39     1    0  True     0  5.1e-59
+chp        35   0.30  True   True   39.2    67    67     2    0  True     0  3.9e-59
+chp        48   0.53  True   True   39.2    87    87     5    0  True     0  6.3e-58
+ccq       300   4.45  True   True   38.3   588   588     3    0  True    50  6.1e-57
+ccq       600  10.48  True   True   38.4  1171  1171     3    2  True   184  1.0e-54
+crc_700   400   2.04  True   True   38.4   792   792     0    1  True    68  1.9e-56
+
+47 packings: exact proof 47, radius to >= 36 digits 47, existence of the contact system 46, of which with every other constraint strictly open 11

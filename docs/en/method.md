@@ -69,6 +69,12 @@ reported radius is always the **feasible radius** of the final centres,
 `min(min_ij d_ij / 2, min_i clearance(x_i))`, so the output is feasible by
 construction (up to rounding) and the polish never makes a result worse.
 
+A third polish, `fast` (`circlepack/fastpolish.py`: the SLP below with
+warm-started LPs, Newton on the LP basis and a KKT stop), is opt-in; for a
+search built for n in the hundreds (fixed-radius local search, compiled
+engine, constructive seeds) and for rectangles of free aspect ratio see
+[large-n.md](large-n.md).
+
 ### Dense: SLSQP with analytic Jacobians (n <= 60, default)
 
 Maximise `r` over `(X, r)` with SLSQP, keeping only near-active constraints:

@@ -5,3 +5,8 @@ results/
 build/
 dist/
 runs/
+# compiled local-search engine: built on first use on each machine, never committed or shipped
+_engine.so
+_engine.*.tmp.so
+*.so
+*.tag

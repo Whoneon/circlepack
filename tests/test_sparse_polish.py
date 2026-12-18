@@ -169,6 +169,17 @@ def test_auto_switches_to_sparse_above_threshold():
         polish(X, c, method="newton")
 
 
+def test_fast_method_is_opt_in_and_agrees_with_slp():
+    rng = np.random.default_rng(10)
+    c = square()
+    X = polish(c.sample(70, rng, margin=0.02), c, method="slp").X       # a local maximum ...
+    X = X + 1e-4 * polish(X, c, method="slp").r * rng.normal(size=X.shape)   # ... slightly perturbed
+    a = polish(X, c, method="slp")
+    b = polish(X, c, method="fast")
+    assert b.method == "fast" and b.r == pytest.approx(a.r, rel=1e-9)
+    assert b.r == feasible_radius(b.X, c)
+
+
 def test_escape_at_strict_optimum_keeps_it():
     c = square()
     X = np.array([[-.25, -.25], [.25, -.25], [-.25, .25], [.25, .25]])

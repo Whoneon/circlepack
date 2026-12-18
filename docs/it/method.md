@@ -74,6 +74,13 @@ finali, `min(min_ij d_ij / 2, min_i clearance(x_i))`, quindi il risultato è
 ammissibile per costruzione (a meno di arrotondamenti) e la rifinitura non
 peggiora mai un risultato.
 
+Una terza rifinitura, `fast` (`circlepack/fastpolish.py`: l'SLP qui sotto con
+LP avviati a caldo, Newton sulla base dell'LP e un arresto sulle condizioni
+KKT), va scelta esplicitamente; per una ricerca pensata per n nell'ordine delle
+centinaia (ricerca locale a raggio fissato, motore compilato, semi
+costruttivi) e per i rettangoli a rapporto d'aspetto libero vedi
+[large-n.md](large-n.md).
+
 ### Densa: SLSQP con Jacobiani analitici (n <= 60, predefinita)
 
 Si massimizza `r` su `(X, r)` con SLSQP, mantenendo solo i vincoli quasi attivi:
