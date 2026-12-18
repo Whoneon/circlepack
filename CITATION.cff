@@ -18,6 +18,7 @@ authors:
   - name: "Claude Opus 5.5 (Anthropic)"
 version: 0.2.0
 date-released: 2026-12-18
+doi: 10.5281/zenodo.25388498
 license: MIT
 repository-code: "https://github.com/Whoneon/circlepack"
 url: "https://github.com/Whoneon/circlepack"
